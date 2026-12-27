@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Unicorn Doctor</title>
+  <meta name="description" content="Take care of adorable unicorns — wash, brush, polish horns, and heal boo-boos!" />
+
+  <!-- PWA & iOS Home Screen Meta -->
+  <meta name="theme-color" content="#FF9ECF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Unicorn Doc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Subtle floating background clouds & stars -->
+    <div class="bg-decor" aria-hidden="true">
+      <span class="cloud cloud-1"></span>
+      <span class="cloud cloud-2"></span>
+      <span class="cloud cloud-3"></span>
+      <span class="bg-star s1">✦</span>
+      <span class="bg-star s2">✧</span>
+      <span class="bg-star s3">✦</span>
+      <span class="bg-star s4">⋆</span>
+      <span class="bg-star s5">✦</span>
+    </div>
+
+    <!-- Welcome / Title Screen -->
+    <section id="title-screen" class="screen screen-title active" aria-label="Welcome">
+      <div class="title-card">
+        <div class="title-badge">✨ Magical Clinic ✨</div>
+        <h1 class="game-title">
+          <span class="title-unicorn">Unicorn</span>
+          <span class="title-doctor">Doctor</span>
+        </h1>
+        <div id="title-unicorn-preview" class="title-preview" aria-hidden="true"></div>
+        <button id="play-btn" class="btn-primary btn-play" type="button">
+          <span>Play!</span>
+        </button>
+        <div class="title-stats" id="title-stats">
+          <span class="stat-pill">💖 <strong id="title-hearts">0</strong></span>
+          <span class="stat-pill">🦄 <strong id="title-helped">0</strong></span>
+        </div>
+        <button id="install-hint-btn" class="install-hint hidden" type="button">
+          Add to iPhone Home Screen: tap <strong>Share</strong> → <strong>Add to Home Screen</strong>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Clinic Game Screen -->
+    <section id="game-screen" class="screen screen-game" aria-label="Unicorn Clinic">
+      <!-- Top HUD -->
+      <header class="hud-bar">
+        <button id="home-btn" class="icon-btn" type="button" aria-label="Home">
+          🏠
+        </button>
+
+        <div class="hud-center">
+          <div class="patient-name-row">
+            <span id="patient-name" class="patient-name">Sparkle</span>
+            <span id="patient-mood-emoji" class="mood-emoji">🥹</span>
+          </div>
+          <div class="care-progress-track" aria-label="Care progress">
+            <div id="care-progress-fill" class="care-progress-fill"></div>
+            <div id="care-progress-hearts" class="care-progress-hearts"></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="stickers-btn" class="icon-btn badge-btn" type="button" aria-label="Sticker Book">
+            <span>📖</span>
+            <span id="sticker-count-badge" class="mini-badge">0</span>
+          </button>
+          <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle Sound">
+            🔊
+          </button>
+        </div>
+      </header>
+
+      <!-- Clinic Stage -->
+      <main id="clinic-stage" class="clinic-stage">
+        <!-- Patient Speech / Clue Bubble -->
+        <div id="clue-bubble" class="clue-bubble" role="status" aria-live="polite">
+          <span id="clue-icon" class="clue-icon">🫧</span>
+          <span id="clue-text" class="clue-text">Let's help Sparkle!</span>
+        </div>
+
+        <!-- Checklist chips for active issues -->
+        <div id="issue-chips" class="issue-chips" aria-label="Care steps"></div>
+
+        <!-- Interactive Unicorn Canvas/SVG Area -->
+        <div id="unicorn-arena" class="unicorn-arena">
+          <div class="clinic-mat" aria-hidden="true"></div>
+          <div id="unicorn-wrapper" class="unicorn-wrapper"></div>
+          <!-- Dynamic particles & floating cursor tool layer -->
+          <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+          <div id="active-tool-cursor" class="tool-cursor hidden" aria-hidden="true"></div>
+        </div>
+      </main>
+
+      <!-- Bottom Tool Dock (iPhone thumb-friendly) -->
+      <footer class="tool-dock" aria-label="Doctor tools">
+        <div id="tool-tray" class="tool-tray">
+          <button class="tool-btn" data-tool="wash" type="button" aria-label="Wash sponge">
+            <span class="tool-icon">🫧</span>
+            <span class="tool-label">Wash</span>
+            <span class="tool-dot hidden" aria-hidden="true"></span>
+          </button>
+          <button class="tool-btn" data-tool="brush" type="button" aria-label="Sparkle brush">
+            <span class="tool-icon">🪮</span>
+            <span class="tool-label">Brush</span>
+            <span class="tool-dot hidden" aria-hidden="true"></span>
+          </button>
+          <button class="tool-btn" data-tool="heal" type="button" aria-label="Magic band-aid">
+            <span class="tool-icon">🩹</span>
+            <span class="tool-label">Band-Aid</span>
+            <span class="tool-dot hidden" aria-hidden="true"></span>
+          </button>
+          <button class="tool-btn" data-tool="polish" type="button" aria-label="Horn polish">
+            <span class="tool-icon">✨</span>
+            <span class="tool-label">Polish</span>
+            <span class="tool-dot hidden" aria-hidden="true"></span>
+          </button>
+          <button class="tool-btn" data-tool="checkup" type="button" aria-label="Stethoscope">
+            <span class="tool-icon">🩺</span>
+            <span class="tool-label">Heart</span>
+            <span class="tool-dot hidden" aria-hidden="true"></span>
+          </button>
+          <button class="tool-btn" data-tool="potion" type="button" aria-label="Rainbow potion">
+            <span class="tool-icon">🧪</span>
+            <span class="tool-label">Potion</span>
+            <span class="tool-dot hidden" aria-hidden="true"></span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Celebration Overlay when Unicorn is All Better -->
+    <div id="celebration-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="All better celebration">
+      <div class="modal-card celebration-card">
+        <div class="celebration-stars" aria-hidden="true">🌈✨💖✨🌈</div>
+        <h2 id="celebration-title" class="celebration-title">Yay! All Better!</h2>
+        <p id="celebration-subtitle" class="celebration-subtitle">Sparkle feels so happy and sparkly!</p>
+
+        <div class="reward-sticker-box">
+          <div class="reward-label">New Sticker Earned!</div>
+          <div id="reward-sticker-emoji" class="reward-sticker-emoji">🦄</div>
+          <div id="reward-sticker-name" class="reward-sticker-name">Sparkle Friend</div>
+        </div>
+
+        <button id="next-unicorn-btn" class="btn-primary btn-next" type="button">
+          Next Unicorn →
+        </button>
+      </div>
+    </div>
+
+    <!-- Sticker Book Modal -->
+    <div id="sticker-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Sticker book">
+      <div class="modal-card sticker-card">
+        <div class="modal-header">
+          <h2 class="modal-title">Sticker Book</h2>
+          <button id="close-stickers-btn" class="icon-btn close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="sticker-stats">
+          <span>💖 <strong id="modal-hearts">0</strong> Hearts</span>
+          <span>🦄 <strong id="modal-helped">0</strong> Helped</span>
+        </div>
+        <div id="sticker-grid" class="sticker-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./audio.js"></script>
+  <script src="./unicorns.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
